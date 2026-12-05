@@ -1,7 +1,7 @@
 import Shell, { PageTitle, Section } from '../components/Shell.jsx'
 import { Rows, Row, Detail, DashList } from '../components/Row.jsx'
 import Chip, { LogoName } from '../components/Chip.jsx'
-import { reviewsNote, reviewVenues, reviewCount, reportCount, reviewVenueCount } from '../content/research.js'
+import { reviewsNote, reviewVenues, reviewCount, reviewVenueCount } from '../content/research.js'
 // Empty on the live site; the titles show only on `npm run dev` (vite.config.js).
 import reviewTitles from 'review-titles'
 
@@ -35,7 +35,7 @@ export default function Reviews() {
         lead={
           <>
             <Chip>
-              {reportCount} review reports on {reviewCount} papers across {reviewVenueCount} venues
+              {reviewCount} papers across {reviewVenueCount} venues
             </Chip>
             <p>{reviewsNote}</p>
           </>
