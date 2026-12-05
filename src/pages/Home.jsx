@@ -15,6 +15,9 @@ const firstOfEach = (list, key) => list.filter((item, i) => list.findIndex((othe
 const currentRole = roles.find((role) => role.current)
 const pastRoles = roles.filter((role) => role.onHome && !role.current)
 const paperChips = firstOfEach(papers, 'chip')
+// The reviews row keeps to one line: the best-known venues, then a link to the rest.
+const shownVenues = reviewVenues.slice(0, 4)
+const moreVenues = reviewVenues.length - shownVenues.length
 const shownPublications = publications.slice(0, 6)
 const morePublications = publications.length - shownPublications.length
 
@@ -75,11 +78,16 @@ export default function Home() {
           ))}
         </Row>
         <Row label={<><Num>{reportCount}</Num> reviews for</>}>
-          {reviewVenues.map((venue) => (
+          {shownVenues.map((venue) => (
             <Chip key={venue.id} href={pageUrl('reviews', venue.id)}>
               {venue.chip}
             </Chip>
           ))}
+          {moreVenues > 0 && (
+            <Chip href={pageUrl('reviews')} more>
+              +{moreVenues} more
+            </Chip>
+          )}
         </Row>
         <Row label="Quoted in">
           {shownPublications.map((item) => (
