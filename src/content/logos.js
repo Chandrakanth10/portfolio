@@ -1,3 +1,4 @@
+import aaai from '../assets/logos/aaai.png'
 import acl from '../assets/logos/acl.svg'
 import airflow from '../assets/logos/airflow.svg'
 import albertsons from '../assets/logos/albertsons.png'
@@ -38,6 +39,7 @@ export const logos = {
   airflow: { src: airflow, tile: '#ffffff', fit: 0.8 },
   ieee: { src: ieee, tile: '#00629b', fit: 0.88 },
   iclr: { src: iclr, tile: '#ffffff', fit: 0.88 },
+  aaai: { src: aaai, tile: '#003973', fit: 0.78 },
   plos: { src: plos, tile: '#2a2d2b', fit: 0.84 },
   cvf: { src: cvf, tile: '#ffffff', fit: 0.74 },
   spelll: { src: spelll, tile: '#ffffff', fit: 0.9 },

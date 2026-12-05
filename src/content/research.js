@@ -118,6 +118,19 @@ export const reviewVenues = [
     ]
   },
   {
+    id: 'aaai-2027',
+    logo: logos.aaai,
+    name: 'AAAI 2027',
+    chip: 'AAAI workshop',
+    kind: 'Top-Tier AI Conference',
+    groups: [
+      {
+        name: 'Workshop MakingSense — Foundation Models for Multisensory Intelligence',
+        papers: 1
+      }
+    ]
+  },
+  {
     id: 'plos-one',
     logo: logos.plos,
     name: 'PLOS ONE',

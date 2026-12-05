@@ -11,7 +11,7 @@ export const profile = {
   intro: [
     [{ underline: 'Build data and ML pipelines' }, ' at ', { name: 'Walmart Global Tech', logo: logos.walmart }],
     [{ underline: 'Research' }, ' LLMs, cloud and quantum AI'],
-    [{ underline: 'Review papers' }, ' for ICLR and ACL workshops and PLOS ONE'],
+    [{ underline: 'Review papers' }, ' for ICLR, AAAI and ACL workshops and PLOS ONE'],
     [{ underline: 'Write and get quoted' }, ' on AI and cloud'],
   ],
   contacts: [
