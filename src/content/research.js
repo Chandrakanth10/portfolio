@@ -126,7 +126,7 @@ export const reviewVenues = [
     groups: [
       {
         name: 'Workshop MakingSense — Foundation Models for Multisensory Intelligence',
-        papers: 1
+        papers: 2
       }
     ]
   },
