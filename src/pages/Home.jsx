@@ -1,4 +1,4 @@
-import Shell, { PageTitle } from '../components/Shell.jsx'
+import { PageTitle } from '../components/Shell.jsx'
 import { Rows, Row } from '../components/Row.jsx'
 import Chip from '../components/Chip.jsx'
 import ContactRow from '../components/ContactRow.jsx'
@@ -25,7 +25,7 @@ const Num = ({ children }) => <span className="text-[.92em] text-accent tabular-
 
 export default function Home() {
   return (
-    <Shell page="home">
+    <>
       <PageTitle>{profile.name}</PageTitle>
       <p className="mt-2 flex items-center gap-[.4em] text-[.9375rem] leading-[1.6] text-soft">
         {/* Lucide map-pin, ISC licence */}
@@ -106,6 +106,6 @@ export default function Home() {
         </Row>
         <ContactRow />
       </Rows>
-    </Shell>
+    </>
   )
 }

@@ -1,5 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import Shell, { PageTitle, Section } from '../components/Shell.jsx'
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { PageTitle, Section } from '../components/Shell.jsx'
 import { Rows, Row, Bullets } from '../components/Row.jsx'
 import { Tags, Tag, Tile } from '../components/Chip.jsx'
 import Rich from '../components/Rich.jsx'
@@ -32,7 +32,6 @@ const sections = { experience: 'Experience', education: 'Education', skills: 'Sk
 // Opened at its top, the page's parts arrive in turn (index.css): the title, then each
 // heading and entry in the order below. Opened at a line, everything is in place at once,
 // so that the browser's jump there measures the page as it will stand.
-const enter = !location.hash
 const order = {
   experience: 1,
   roles: 2,
@@ -53,11 +52,19 @@ const hashId = () => {
   const id = location.hash.slice(1)
   return outlineIds.includes(id) ? id : null
 }
+const subscribeHash = (change) => {
+  window.addEventListener('hashchange', change)
+  return () => window.removeEventListener('hashchange', change)
+}
 
 const lineClass =
-  'group flex items-center gap-[.5em] border-l border-chip-border py-[.22rem] transition-colors duration-150 hover:text-fg aria-[current=true]:text-fg'
+  'group flex items-center gap-[.5em] border-l border-chip-border py-[.22rem] hover:text-fg aria-[current=true]:text-fg'
 const logoClass =
-  'flex size-4 shrink-0 items-center justify-center overflow-hidden rounded-[.1875rem] opacity-55 transition-opacity duration-150 group-hover:opacity-100 group-aria-[current=true]:opacity-100'
+  'flex size-4 shrink-0 items-center justify-center overflow-hidden rounded-[.1875rem] opacity-55 group-hover:opacity-100 group-aria-[current=true]:opacity-100'
+// A line's change of colour, and its logo's, fades in only once the page has first come to
+// rest: before that, a load at a line would fade from the line the page's HTML marks.
+const lineFade = 'transition-colors duration-150'
+const logoFade = 'transition-opacity duration-150'
 
 // The line the scroll position marks. A line becomes the current one when the top of its
 // section or job comes up to a reading line a little under the bar. The page's last ones
@@ -93,25 +100,53 @@ function reached(id) {
   return Math.abs(top) < 2 || (top > 0 && window.scrollY >= root.scrollHeight - window.innerHeight - 2)
 }
 
-// Moves the accent mark onto the current line. While the outline is not shown its lines
-// have no size, and the mark stays as it is.
-function place(box, mark) {
-  const link = box.querySelector('[aria-current]').getBoundingClientRect()
-  if (!link.height) return
-  mark.style.transform = `translateY(${link.top - box.getBoundingClientRect().top}px)`
-  mark.style.height = `${link.height}px`
+// Each line's top in the outline and its height, by id. While the outline is not shown its
+// lines have no size, and there is nothing to measure (null).
+function measure(box) {
+  const top = box.getBoundingClientRect().top
+  const lines = {}
+  for (const link of box.querySelectorAll('a')) {
+    const rect = link.getBoundingClientRect()
+    if (!rect.height) return null
+    lines[link.hash.slice(1)] = { top: rect.top - top, height: rect.height }
+  }
+  return lines
+}
+
+// Moves the accent mark onto a line, as last measured. While the outline is not shown the
+// mark stays as it is.
+function place(mark, lines, id) {
+  if (!lines) return
+  mark.style.transform = `translateY(${lines[id].top}px)`
+  mark.style.height = `${lines[id].height}px`
 }
 
 // "On this page", in the left margin of a wide window.
 function Outline() {
-  const [current, setCurrent] = useState(() => hashId() ?? 'experience')
+  const [current, setCurrent] = useState(null)
+  // Until the page first comes to rest the address's line is the current one. A render with
+  // no address (on a server) reads none, so it draws the same as the browser's first render.
+  const fromAddress = useSyncExternalStore(subscribeHash, hashId, () => null)
+  const shown = current ?? fromAddress ?? 'experience'
   // With text enlarged on its own, the margin can be too narrow for the outline; it then
   // hides, so that no link takes keyboard focus where it cannot be seen.
   const links = useRef(null)
   const mark = useRef(null)
   const [fits, setFits] = useState(true)
+  // Whether the page has first come to rest (see lineFade).
+  const [rested, setRested] = useState(false)
+  // The lines as measured (see measure), and the line shown, for the listeners below.
+  const lines = useRef(null)
+  const at = useRef(shown)
 
-  useLayoutEffect(() => place(links.current, mark.current), [current])
+  useLayoutEffect(() => {
+    lines.current = measure(links.current)
+  }, [])
+
+  useLayoutEffect(() => {
+    at.current = shown
+    place(mark.current, lines.current, shown)
+  }, [shown])
 
   useEffect(() => {
     // A clicked line, or the one named in the address, is held as the current one: while
@@ -119,6 +154,13 @@ function Outline() {
     // position marks the line it marked on arrival (`seen`).
     let held = hashId() ? { id: hashId(), seen: null } : null
     let timer
+    // The line last made current: making it current again would only draw the outline anew.
+    let chosen = null
+    const choose = (id) => {
+      if (id === chosen) return
+      chosen = id
+      setCurrent(id)
+    }
     // The page has arrived once it has stood still for a moment: a glide is many scrolls,
     // a jump is one, and a line already in place is none. The hold lasts only if the page
     // did go to the line; after Back, Forward or a reload it can stand somewhere else.
@@ -127,26 +169,30 @@ function Outline() {
       timer = setTimeout(() => {
         if (held && reached(held.id)) {
           held.seen = spot()
-          setCurrent(held.id)
+          choose(held.id)
         } else {
           held = null
-          setCurrent(spot())
+          choose(spot())
         }
+        setRested(true)
       }, 150)
     }
     const onScroll = () => {
+      // While the outline is not shown, which line it marks does not matter: a resize that
+      // shows it marks the line where the page stands.
+      if (!lines.current) return
       if (held && !held.seen) return arrive()
       const next = spot()
       if (held && next === held.seen) return
       held = null
-      setCurrent(next)
+      choose(next)
     }
     const onClick = (event) => {
       const link = event.target.closest('a')
       // A click that opens the line in another tab or window moves nothing here.
       if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
       held = { id: link.hash.slice(1), seen: null }
-      setCurrent(held.id)
+      choose(held.id)
       arrive()
     }
     // Back and Forward between jumps; the mark waits to see where the page comes to rest.
@@ -156,17 +202,19 @@ function Outline() {
       held = { id, seen: null }
       arrive()
     }
-    const measure = () => {
+    // The lines are measured again when the outline's size or the window's changes.
+    const onSize = () => {
       setFits(box.getBoundingClientRect().left >= 0)
-      place(box, mark.current)
+      lines.current = measure(box)
+      place(mark.current, lines.current, at.current)
     }
     const onResize = () => {
       held = null
-      measure()
-      setCurrent(spot())
+      onSize()
+      choose(spot())
     }
     const box = links.current
-    const observer = new ResizeObserver(measure)
+    const observer = new ResizeObserver(onSize)
     observer.observe(box)
     // Once the page has loaded: one opened at a line is on its way there, and any other
     // marks the line where it stands.
@@ -187,7 +235,7 @@ function Outline() {
     }
   }, [])
 
-  const jobCurrent = roles.some((role) => role.id === current)
+  const jobCurrent = roles.some((role) => role.id === shown)
 
   // z-1 paints the outline after the column, which then draws exactly as without it;
   // with z-auto, Chrome composites the positioned parts painted after a sticky box.
@@ -215,10 +263,10 @@ function Outline() {
             <a
               key={item.id}
               href={`#${item.id}`}
-              aria-current={item.id === current ? 'true' : undefined}
-              className={`${lineClass} ${indent} ${space} ${colour}`}
+              aria-current={item.id === shown ? 'true' : undefined}
+              className={`${lineClass} ${indent} ${space} ${colour} ${rested ? lineFade : ''}`}
             >
-              {item.logo && <Tile logo={item.logo} className={logoClass} />}
+              {item.logo && <Tile logo={item.logo} className={`${logoClass} ${rested ? logoFade : ''}`} />}
               {item.name}
             </a>
           )
@@ -230,7 +278,7 @@ function Outline() {
 
 export default function Work() {
   return (
-    <Shell page="work" narrow enter={enter}>
+    <>
       <PageTitle>Work</PageTitle>
       <Outline />
 
@@ -285,6 +333,6 @@ export default function Work() {
           ))}
         </Rows>
       </Section>
-    </Shell>
+    </>
   )
 }

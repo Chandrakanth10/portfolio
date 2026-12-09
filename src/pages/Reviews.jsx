@@ -1,12 +1,9 @@
-import Shell, { PageTitle, Section } from '../components/Shell.jsx'
+import { PageTitle, Section } from '../components/Shell.jsx'
 import { Rows, Row, Detail, DashList } from '../components/Row.jsx'
 import Chip, { LogoName } from '../components/Chip.jsx'
 import { reviewsNote, reviewVenues, reviewCount, reviewVenueCount } from '../content/research.js'
 // Empty on the live site; the titles show only on `npm run dev` (vite.config.js).
 import reviewTitles from 'review-titles'
-
-// A page opened at a venue goes straight there, with no entrance.
-const enter = !location.hash
 
 // The venue with its logo, and its kind under it. On a targeted row the name turns the accent.
 // On a phone the groups go under the label, so a little more space keeps the kind apart
@@ -24,7 +21,7 @@ const plural = (count) => `${count} ${count === 1 ? 'paper' : 'papers'}`
 
 export default function Reviews() {
   return (
-    <Shell page="reviews" enter={enter}>
+    <>
       <PageTitle>Reviews</PageTitle>
 
       <Section
@@ -62,6 +59,6 @@ export default function Reviews() {
           ))}
         </Rows>
       </Section>
-    </Shell>
+    </>
   )
 }

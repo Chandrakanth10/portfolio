@@ -52,10 +52,16 @@ export default {
         },
       })
     }
-    // The asset's own headers can't be changed, so the answer is copied to add one.
+    // The asset's own headers can't be changed, so the answer is copied to change them.
     const asset = await env.ASSETS.fetch(request)
     const response = new Response(asset.body, asset)
     response.headers.set('strict-transport-security', hsts)
+    // Vite puts a hash of each file's content in the names under /assets/, so a file found
+    // there never changes and browsers may keep it for a year without asking again. A 404
+    // there, and every other path, keeps the header ASSETS gave, so the browser checks again.
+    if (url.pathname.startsWith('/assets/') && (asset.status === 200 || asset.status === 304)) {
+      response.headers.set('cache-control', 'public, max-age=31536000, immutable')
+    }
     return response
   },
 }

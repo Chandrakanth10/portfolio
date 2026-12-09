@@ -46,7 +46,7 @@ export function Section({ id, title, hideTitle, lead, loose, order, children }) 
   )
 }
 
-export default function Shell({ page, narrow, enter, children }) {
+export default function Shell({ page, narrow, children }) {
   const home = page === 'home'
   const inner = narrow ? narrowColumn : ''
   const bar = useRef(null)
@@ -118,13 +118,14 @@ export default function Shell({ page, narrow, enter, children }) {
           className={`absolute inset-x-0 -bottom-px h-px bg-chip-border [view-transition-name:bar-line] ${home ? 'min-[34rem]:hidden' : ''}`}
         />
       </header>
-      {/* On a phone, where the home also has the line, it starts as far below it as the other pages. */}
+      {/* On a phone, where the home also has the line, it starts as far below it as the other pages.
+          The bar stays across a swap; <main> is new for each page, so its entrance plays again. */}
       {home ? (
-        <main className={`${column} flex flex-1 flex-col justify-center pt-6 pb-16 max-[34rem]:pt-5 max-[34rem]:pb-10`}>
+        <main key={page} className={`${column} flex flex-1 flex-col justify-center pt-6 pb-16 max-[34rem]:pt-5 max-[34rem]:pb-10`}>
           <div className="home">{children}</div>
         </main>
       ) : (
-        <main className={`${column} ${inner} ${enter ? 'enter' : ''} pt-6 pb-16 max-[34rem]:pt-5 max-[34rem]:pb-10`}>
+        <main key={page} className={`${column} ${inner} enter pt-6 pb-16 max-[34rem]:pt-5 max-[34rem]:pb-10`}>
           {children}
         </main>
       )}

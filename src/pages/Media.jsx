@@ -1,11 +1,8 @@
-import Shell, { PageTitle, Section } from '../components/Shell.jsx'
+import { PageTitle, Section } from '../components/Shell.jsx'
 import { Rows, Row, ItemTitle, Body, DashList } from '../components/Row.jsx'
 import Chip, { LogoName } from '../components/Chip.jsx'
 import ExternalLink from '../components/ExternalLink.jsx'
 import { pressNote, publications, pressCount, writing } from '../content/media.js'
-
-// A page opened at a publication goes straight there, with no entrance.
-const enter = !location.hash
 
 // The publication with its logo. On a targeted row the name turns the accent.
 const Publication = ({ name, logo }) => (
@@ -20,7 +17,7 @@ const writingOrder = 3 + publications.length
 
 export default function Media() {
   return (
-    <Shell page="media" enter={enter}>
+    <>
       <PageTitle>Media</PageTitle>
 
       <Section
@@ -82,6 +79,6 @@ export default function Media() {
           </Row>
         </Rows>
       </Section>
-    </Shell>
+    </>
   )
 }

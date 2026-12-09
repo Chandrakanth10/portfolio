@@ -1,12 +1,9 @@
-import Shell, { PageTitle, Section } from '../components/Shell.jsx'
+import { PageTitle, Section } from '../components/Shell.jsx'
 import { Rows, Row, ItemTitle, Body, Detail } from '../components/Row.jsx'
 import Chip, { Tags, LogoName } from '../components/Chip.jsx'
 import ExternalLink from '../components/ExternalLink.jsx'
 import { profile } from '../content/profile.js'
 import { researchProfiles, papersNote, papers } from '../content/research.js'
-
-// A page opened at a paper goes straight there, with no entrance.
-const enter = !location.hash
 
 // Pointing at or tabbing into a row lights its title and nudges the arrow.
 const titleLink =
@@ -27,7 +24,7 @@ const Authors = ({ names }) => (
 
 export default function Research() {
   return (
-    <Shell page="research" enter={enter}>
+    <>
       <PageTitle>Research</PageTitle>
 
       <Section
@@ -61,6 +58,6 @@ export default function Research() {
           ))}
         </Rows>
       </Section>
-    </Shell>
+    </>
   )
 }
